@@ -49,7 +49,10 @@ typedef std::pair<ros::Time, XsDataPacket> RosXsDataPacket;
 class XdaCallback : public XsCallback
 {
 public:
-	XdaCallback(size_t maxBufferSize = 5);
+	// Packets are queued between the SDK thread and the ROS loop. Serial data can arrive in bursts
+	// (e.g. 20+ packets at 400 Hz), and the oldest packets are dropped when the queue is full.
+	// Same size as the ROS2 driver.
+	XdaCallback(size_t maxBufferSize = 32);
 	virtual ~XdaCallback() throw();
 
 	RosXsDataPacket next(const std::chrono::milliseconds &timeout);

@@ -906,12 +906,15 @@ bool XdaInterface::configureSensorSettings()
 		bool isMTi680 = false;
 		bool isMTiG710 = false;
 		bool isModernSensor = false;
-		bool isModernVruAhrs = false;
+		bool useFilterLabels = false;
 		isMTi670 = m_productCode.toStdString().substr(4, 3) == "670";
 		isMTi680 = m_productCode.toStdString().substr(4, 3) == "680";
 		isMTiG710 = xsens_device_id.isMtig();
 		isModernSensor = xsens_device_id.isAvior() || xsens_device_id.isSirius() || xsens_device_id.isMti6X0();
-		isModernVruAhrs = isModernSensor && isDeviceVruAhrs;
+		// Filter profiles are set by "<roll/pitch>/<yaw>" label on MTi-620/630 and on all Sirius/Avior models
+		// (VRU/AHRS as well as GNSS/INS, RTK and Dual Antenna, e.g. "General-INS/NoMag").
+		// MTi-670/680 select the profile by index (mti_filter_option).
+		useFilterLabels = isModernSensor && !isMTi670 && !isMTi680;
 
 		ROS_INFO("Configuring Option Flags.....");
 		//TODO: check if MTi-100 has this feature or not...
@@ -1159,8 +1162,10 @@ bool XdaInterface::configureSensorSettings()
 				ros::param::get("~ublox_platform", platformParam);
 				platform = (XsUbloxGnssPlatform)platformParam;
 				ROS_INFO("Setting GNSS platform to: %d", platform);
+				// The SDK returns false when the receiver is not a u-blox receiver or the device rejects the
+				// setting. Don't abort: the remaining configuration (BeiDou, filter profile, ...) must still be applied.
 				if (!m_device->setUbloxGnssPlatform(platform))
-					return handleError("Could not set GNSS platform");
+					ROS_WARN("GNSS platform was NOT set: the GNSS receiver is not a u-blox receiver or rejected the setting. Continuing with the remaining device configuration.");
 			}
 			else
 			{
@@ -1222,7 +1227,7 @@ bool XdaInterface::configureSensorSettings()
 				std::string rollpitchLabel = "Robust";
 				std::string yawLabel = "VRUAHS";
 				bool isGotFilterParam = false;
-				if(isModernVruAhrs)
+				if(useFilterLabels)
 				{
 					if(ros::param::get("~filter_label_rollpitch", rollpitchLabel) && ros::param::get("~filter_label_yaw", yawLabel))
 					{

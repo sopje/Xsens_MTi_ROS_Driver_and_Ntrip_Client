@@ -73,7 +73,7 @@ enable_deviceConfig: false
 # ref: https://base.movella.com/s/article/article/MTi-Filter-Profiles-1605869708823
 # If you want to configure the filter option, firstly set the 'enable_filter_config', then:
 # For MTi-3/7/8/30/300/G-710/670(G)/680(G): change the 'mti_filter_option' to desired index below for your model.
-# For MTi-620(R)/MTi-630(R), and Sirius/Avior VRU/AHRS models:   change the 'filter_label_rollpitch' and 'filter_label_yaw' to the exact labels.
+# For MTi-620(R)/MTi-630(R), and all Sirius/Avior models (VRU/AHRS, GNSS/INS, RTK):   change the 'filter_label_rollpitch' and 'filter_label_yaw' to the exact labels.
 enable_filter_config: false
 # ---------------------------
 # For MTi-670(G): 3 options: 0 = "General", 1 = "GeneralNoBaro", 2 = "GeneralMag"
@@ -87,9 +87,11 @@ enable_filter_config: false
 mti_filter_option: 0
 
 # For MTi-620(R)/MTi-630(R), and Sirius/Avior VRU/AHRS models:  roll pitch options: "Responsive", "General", "Robust"
+# For Sirius/Avior (RTK) GNSS/INS models: roll pitch options: "General-INS"
 filter_label_rollpitch: "Robust"
 # MTI-620(R) and Sirius/Avior VRU models, yaw has 2 options: "VRU", "VRUAHS"
 # MTI-630(R) and Sirius/Avior AHRS models, yaw has 3 options: "FixedMagRef", "NorthReference", "VRU", "VRUAHS"
+# For Sirius/Avior (RTK) GNSS/INS models, yaw has 2 options: "MagAided", "NoMag"
 filter_label_yaw: "NorthReference"
 
 
